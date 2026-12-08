@@ -16,5 +16,13 @@ if (LINE.length < 1 || LINE.length > 120 || LINE.trim().length === 0) {
   throw new Error(`entry line must be 1-120 characters, got ${LINE.length}`);
 }
 
+// The gate also requires exactly one line: a stray newline would make
+// the entry two lines. Output is written byte-exact with no trailing
+// newline, so the file stays the 1–120-character single line it was
+// validated as — adding one would change the hash and the length.
+if (LINE.includes("\n") || LINE.includes("\r")) {
+  throw new Error("entry line must be a single line");
+}
+
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", LINE, "utf8");
